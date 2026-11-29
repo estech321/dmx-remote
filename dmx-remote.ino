@@ -1,7 +1,11 @@
 /* 
-ERIC SMITH 2026
-# OVERVIEW
+ERIC SMITH 2026 with help from GitHub Copilot on Claude Haiku 4.5
 IR remote-controlled DMX transmitter using Raspberry Pi Pico 2
+This program is for uploading to a Raspberry Pi Pico 2 to control RGB LED PARs over DMX using a cheap IR remote designed for RGB LED strips or similar devices
+Great for putting a PAR in setpieces like TVs in stage productions where you want light hitting actors' faces from a "TV screen". Why use this instead of connecting it to the light board? 
+To allow actors to "change channels" with an actually operational remote, making the effect much more realistic. This setup also saves trouble of running DMX cables to a moving setpiece or using unreliable wireless DMX interfaces.
+DMX is transmitted using TTL on GPIO 0. You'd then use a MAX485 TTL to RS232 converter chip in transmit mode to turn GPIO 0's TTL signal to a differential signal.
+Uses Pico-DMX library: https://github.com/jostlowe/Pico-DMX
 */
 
 #include <Arduino.h>
@@ -24,10 +28,11 @@ const uint8_t WHITE[3] = {255, 255, 255};
 const uint8_t CYAN[3] = {0, 255, 255};
 const uint8_t MAGENTA[3] = {255, 0, 255};
 const uint8_t YELLOW[3] = {255, 255, 0};
+const uint8_t ORANGE[3] = {255, 140, 0};
 const uint8_t BLACK[3] = {0, 0, 0};
 
 uint8_t universe[UNIVERSE_LENGTH + 1];
-uint8_t currentRed = 255;
+uint8_t currentRed = 0;
 uint8_t currentGreen = 0;
 uint8_t currentBlue = 0;
 unsigned long lastIRTime = 0;
@@ -80,6 +85,22 @@ void handleIRCode(uint16_t command, uint8_t protocol) {
     case 0x7:  // White button
       setColor(WHITE[0], WHITE[1], WHITE[2]);
       Serial.println("White");
+      break;
+    case 0x8:  // Orange button
+    setColor(ORANGE[0], ORANGE[1], ORANGE[2]);
+    Serial.println("Orange");
+    break;
+    case 0x9:  // Yellow button
+      setColor(YELLOW[0], YELLOW[1], YELLOW[2]);
+      Serial.println("Yello");
+      break;
+    case 0xA:  // Cyan button
+      setColor(CYAN[0], CYAN[1], CYAN[2]);
+      Serial.println("Cyan");
+      break;
+    case 0xB:  // Purple/Magenta button
+      setColor(MAGENTA[0], MAGENTA[1], MAGENTA[2]);
+      Serial.println("Purple or Magenta");
       break;
   }
 }
